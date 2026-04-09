@@ -1,0 +1,231 @@
+/**
+ * Haupt-Stylesheet — Design-System für TamaGotchi AI.
+ * Mobil-first, dunkles Theme mit verspielten Akzenten.
+ */
+
+/* --- CSS Custom Properties (Single Source of Truth für Farben) --- */
+:root {
+  --bg-primary: #0f0e17;
+  --bg-secondary: #1a1a2e;
+  --bg-card: #16213e;
+  --bg-input: #0f0e17;
+
+  --text-primary: #e8e6f0;
+  --text-secondary: #a7a3b8;
+  --text-accent: #ff8906;
+
+  --color-good: #4ade80;
+  --color-warning: #fbbf24;
+  --color-critical: #ef4444;
+  --color-accent: #ff8906;
+  --color-accent-glow: rgba(255, 137, 6, 0.3);
+  --color-pet-bg: radial-gradient(circle, #1e2a4a 0%, #0f0e17 70%);
+
+  --font-display: 'Fredoka', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-full: 50%;
+
+  --shadow-glow: 0 0 20px var(--color-accent-glow);
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- Reset & Base --- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* --- Loading Screen --- */
+#loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+}
+
+.egg-bounce {
+  font-size: 4rem;
+  animation: eggBounce 1s ease-in-out infinite;
+}
+
+/* --- App Layout (nach Init) --- */
+#app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0;
+}
+
+/* --- Pet Display Area --- */
+#pet-display {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  background: var(--color-pet-bg);
+  position: relative;
+  min-height: 180px;
+}
+
+.pet-character {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pet-emoji { font-size: 5rem; display: block; line-height: 1; }
+.pet-mood-bubble {
+  position: absolute;
+  top: -10px;
+  right: -20px;
+  font-size: 1.5rem;
+  animation: float 2s ease-in-out infinite;
+}
+
+.pet-name {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-accent);
+  margin-top: 4px;
+}
+
+.pet-age, .pet-stage-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.pet-mood-label {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sleep-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  font-size: 2rem;
+  font-family: var(--font-display);
+  color: #a78bfa;
+  border-radius: var(--radius-md);
+}
+
+/* --- Status Bars --- */
+#status-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--bg-secondary);
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+}
+
+.status-bar--low { animation: pulse 1.5s ease-in-out infinite; }
+.status-bar__icon { font-size: 0.9rem; flex-shrink: 0; }
+.status-bar__label { width: 42px; color: var(--text-secondary); font-size: 0.65rem; }
+
+.status-bar__track {
+  flex: 1;
+  height: 8px;
+  background: var(--bg-primary);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.status-bar__fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width var(--transition), background var(--transition);
+}
+
+.status-bar__value {
+  width: 22px;
+  text-align: right;
+  font-weight: 700;
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+}
+
+/* --- Action Buttons --- */
+#action-buttons {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  background: var(--bg-secondary);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  scrollbar-width: none;
+}
+
+#action-buttons::-webkit-scrollbar { display: none; }
+
+.action-btn {
+  flex: 1;
+  min-width: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 2px solid rgba(255, 137, 6, 0.2);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: var(--font-body);
+}
+
+.action-btn:active { transform: scale(0.92); background: rgba(255, 137, 6, 0.15); }
+.action-btn--cooldown { opacity: 0.4; pointer-events: none; }
+.action-btn__emoji { font-size: 1.4rem; }
+.action-btn__label { font-size: 0.6rem; color: var(--text-secondary); }
+
+/* --- Chat Panel --- */
+#chat-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+  min-height: 0;
+}
+

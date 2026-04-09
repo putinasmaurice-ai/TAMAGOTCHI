@@ -1,0 +1,37 @@
+/**
+ * Base-Path-Helper — erkennt automatisch ob die App unter einem Subpfad läuft.
+ * WARUM eigene Datei? GitHub Pages nutzt /repo-name/ als Prefix,
+ * lokal läuft alles unter /. Dieser Helper abstrahiert das zentral,
+ * statt überall hardcoded Pfade anzupassen.
+ */
+
+/**
+ * Liest den Base-Pfad aus dem <base>-Tag oder dem Manifest-Link.
+ * Fallback: versucht ihn aus der aktuellen URL zu ermitteln.
+ */
+export function getBasePath() {
+  // Methode 1: Aus <base href="..."> lesen (wenn vorhanden)
+  const baseEl = document.querySelector('base[href]');
+  if (baseEl) return baseEl.getAttribute('href');
+
+  // Methode 2: Aus dem Pfad der index.html ableiten
+  // Bei GitHub Pages: /tamagotchi-ai/  → basePath = /tamagotchi-ai/
+  // Lokal oder Netlify: /              → basePath = /
+  const path = window.location.pathname;
+
+  // Wenn der Pfad auf .html endet, den Dateinamen abschneiden
+  if (path.endsWith('.html')) {
+    return path.substring(0, path.lastIndexOf('/') + 1);
+  }
+
+  // Wenn der Pfad nicht mit / endet, hinzufügen
+  return path.endsWith('/') ? path : path + '/';
+}
+
+/** Baut einen vollständigen Pfad relativ zum Base-Path */
+export function resolveAssetPath(relativePath) {
+  const base = getBasePath();
+  // Doppelte Slashes vermeiden
+  const clean = relativePath.startsWith('/') ? relativePath.slice(1) : relativePath;
+  return base + clean;
+}

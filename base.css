@@ -1,0 +1,74 @@
+/**
+ * Lifecycle-Service — Alter, Evolution, Speichern/Laden des Pet-Zustands.
+ * WARUM eigene Datei? Persistenz und Alterung sind eigenständige Concerns,
+ * unabhängig von Bedürfnissen oder Stimmung.
+ */
+
+import { LIFECYCLE, STORAGE_KEYS, EVOLUTION_STAGES, EVOLUTION_NAMES } from '../config/constants.js';
+import { createDefaultNeeds } from './needs-service.js';
+import { now } from '../utils/time-utils.js';
+
+/**
+ * Erstellt einen komplett neuen Pet-Zustand.
+ * @param {string} name - Name des Pets
+ */
+export function createNewPet(name = 'Pixel') {
+  return {
+    name,
+    ageMinutes: 0,
+    needs: createDefaultNeeds(),
+    createdAt: now(),
+    lastTickAt: now(),
+    stage: 0,      // Index in EVOLUTION_STAGES
+    isSleeping: false,
+    isDead: false,
+  };
+}
+
+/** Berechnet die Evolutionsstufe anhand des Alters */
+export function calculateStage(ageMinutes) {
+  const thresholds = LIFECYCLE.EVOLUTION_THRESHOLDS;
+  let stage = 0;
+  for (let i = thresholds.length - 1; i >= 0; i--) {
+    if (ageMinutes >= thresholds[i]) {
+      stage = i;
+      break;
+    }
+  }
+  return Math.min(stage, EVOLUTION_STAGES.length - 1);
+}
+
+/** Gibt Emoji und Name der aktuellen Stufe zurück */
+export function getStageInfo(stage) {
+  return {
+    emoji: EVOLUTION_STAGES[stage] || '🐣',
+    name: EVOLUTION_NAMES[stage] || 'Unbekannt',
+  };
+}
+
+/** Speichert den Pet-Zustand in localStorage */
+export function savePetState(state) {
+  try {
+    const data = { ...state, lastTickAt: now() };
+    localStorage.setItem(STORAGE_KEYS.PET_STATE, JSON.stringify(data));
+  } catch (e) {
+    console.warn('Speichern fehlgeschlagen:', e);
+  }
+}
+
+/** Lädt den Pet-Zustand aus localStorage (oder null) */
+export function loadPetState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.PET_STATE);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Löscht allen gespeicherten Zustand (Hard Reset) */
+export function resetAll() {
+  Object.values(STORAGE_KEYS).forEach((key) => {
+    localStorage.removeItem(key);
+  });
+}

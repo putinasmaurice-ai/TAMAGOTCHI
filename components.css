@@ -1,0 +1,72 @@
+/**
+ * Gedächtnis-Service — Langzeitgedächtnis für vergangene Interaktionen.
+ * WARUM eigene Datei? Gedächtnis-Verwaltung ist komplex genug für eine eigene
+ * Verantwortung: Speichern, Laden, Zusammenfassen, Token-Budget einhalten.
+ */
+
+import { STORAGE_KEYS } from '../config/constants.js';
+
+const MAX_MEMORIES = 50;          // Maximal gespeicherte Erinnerungen
+const MAX_CONTEXT_MEMORIES = 10;  // Wie viele ins KI-Prompt kommen
+
+/**
+ * Lädt alle Erinnerungen aus localStorage.
+ * @returns {Array<{text: string, timestamp: number}>}
+ */
+export function loadMemories() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.MEMORY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Speichert Erinnerungen in localStorage */
+function saveMemories(memories) {
+  localStorage.setItem(STORAGE_KEYS.MEMORY, JSON.stringify(memories));
+}
+
+/**
+ * Fügt eine neue Erinnerung hinzu.
+ * Älteste werden entfernt wenn MAX_MEMORIES überschritten.
+ */
+export function addMemory(text) {
+  if (!text || text.trim().length < 5) return;
+
+  const memories = loadMemories();
+  memories.push({ text: text.trim(), timestamp: Date.now() });
+
+  // Älteste entfernen wenn zu viele
+  while (memories.length > MAX_MEMORIES) {
+    memories.shift();
+  }
+
+  saveMemories(memories);
+}
+
+/**
+ * Gibt die relevantesten Erinnerungen für den KI-Prompt zurück.
+ * Strategie: Neueste zuerst, maximal MAX_CONTEXT_MEMORIES.
+ */
+export function getContextMemories() {
+  const memories = loadMemories();
+  return memories
+    .slice(-MAX_CONTEXT_MEMORIES)
+    .map((m) => m.text);
+}
+
+/**
+ * Erstellt eine Zusammenfassung einer Chat-Nachricht für die Erinnerung.
+ * Kürzt auf max. 100 Zeichen um Token-Budget zu schonen.
+ */
+export function summarizeForMemory(userMsg, petResponse) {
+  const userPart = userMsg.length > 40 ? userMsg.slice(0, 40) + '…' : userMsg;
+  const petPart = petResponse.length > 50 ? petResponse.slice(0, 50) + '…' : petResponse;
+  return `User sagte: "${userPart}" → Pet antwortete: "${petPart}"`;
+}
+
+/** Löscht alle Erinnerungen (Reset) */
+export function clearMemories() {
+  localStorage.removeItem(STORAGE_KEYS.MEMORY);
+}
